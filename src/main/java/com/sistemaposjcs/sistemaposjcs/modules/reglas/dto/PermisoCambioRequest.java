@@ -2,11 +2,15 @@ package com.sistemaposjcs.sistemaposjcs.modules.reglas.dto;
 
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.model.PermisoAccion;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 
 public record PermisoCambioRequest(
-        @NotNull(message = "El usuario es obligatorio") @Positive(message = "El usuario debe ser válido") Long usuarioId,
-        @NotNull(message = "El módulo es obligatorio") @Positive(message = "El módulo debe ser válido") Long moduloId,
-        @NotNull(message = "La acción es obligatoria") PermisoAccion accion,
-        @NotNull(message = "El valor del permiso es obligatorio") Boolean valor
-) {}
+        @NotNull @Positive Long usuarioId,
+        @NotNull @Positive Long moduloId,
+        @NotNull @Pattern(regexp = "[A-Z][A-Z0-9_]{0,59}") String accion,
+        @NotNull Boolean valor) {
+    public PermisoCambioRequest(Long usuarioId,Long moduloId,PermisoAccion accion,Boolean valor) {
+        this(usuarioId, moduloId, accion == null ? null : accion.name(), valor);
+    }
+}

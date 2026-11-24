@@ -1,8 +1,10 @@
 package com.sistemaposjcs.sistemaposjcs.controller;
 
+import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.*;
+
 import com.sistemaposjcs.sistemaposjcs.dto.MovimientoInventarioResponseDTO;
 import com.sistemaposjcs.sistemaposjcs.dto.MovimientoInventarioResquestDTO;
-import com.sistemaposjcs.sistemaposjcs.model.Producto;
+import com.sistemaposjcs.sistemaposjcs.modules.productos.model.Producto;
 import com.sistemaposjcs.sistemaposjcs.model.Enum.TipoMovimientoInventario;
 import com.sistemaposjcs.sistemaposjcs.service.InventarioService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -17,6 +19,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@ModuloProtegido("INVENTARIO")
 @RequestMapping("/api/inventario")
 public class InventarioController {
 

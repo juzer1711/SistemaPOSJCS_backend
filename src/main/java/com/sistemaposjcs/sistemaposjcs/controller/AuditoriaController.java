@@ -1,5 +1,7 @@
 package com.sistemaposjcs.sistemaposjcs.controller;
 
+import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.*;
+
 import com.sistemaposjcs.sistemaposjcs.dto.AuditoriaDTO;
 import com.sistemaposjcs.sistemaposjcs.model.Auditoria;
 import com.sistemaposjcs.sistemaposjcs.service.AuditoriaService;
@@ -11,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.core.TypedPropertyPath;
 
 @RestController
+@ModuloProtegido("AUDITORIA")
 @RequestMapping("/api/auditoria")
 public class AuditoriaController {
 

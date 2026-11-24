@@ -1,5 +1,7 @@
 package com.sistemaposjcs.sistemaposjcs.controller;
 
+import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.*;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,6 +15,7 @@ import com.sistemaposjcs.sistemaposjcs.dto.ReporteStockBajoDTO;
 import java.util.List;
 
 @RestController
+@ModuloProtegido("REPORTES")
 @RequestMapping("/api/reportes")
 public class ReporteController {
 

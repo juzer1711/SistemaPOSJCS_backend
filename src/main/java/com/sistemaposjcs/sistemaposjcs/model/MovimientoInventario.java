@@ -1,4 +1,5 @@
 package com.sistemaposjcs.sistemaposjcs.model;
+import com.sistemaposjcs.sistemaposjcs.modules.productos.model.Producto;
 
 import com.sistemaposjcs.sistemaposjcs.model.Enum.TipoMovimientoInventario;
 

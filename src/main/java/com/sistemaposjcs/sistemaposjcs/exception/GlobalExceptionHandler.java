@@ -30,13 +30,17 @@ public class GlobalExceptionHandler {
     ) {
         int status = exception.getStatusCode().value();
         HttpStatus httpStatus = HttpStatus.resolve(status);
-        return error(
+        var response = error(
                 status,
                 httpStatus == null ? "Error" : httpStatus.getReasonPhrase(),
                 exception.getReason() == null ? "La solicitud no pudo completarse" : exception.getReason(),
                 request,
                 null
         );
+        if (exception instanceof ErrorDeNegocio negocio) {
+            response.getBody().put("code", negocio.getCodigo());
+        }
+        return response;
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

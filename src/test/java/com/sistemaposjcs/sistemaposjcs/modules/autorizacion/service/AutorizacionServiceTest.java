@@ -20,6 +20,12 @@ class AutorizacionServiceTest {
     @Mock
     private ReglaRepository reglaRepository;
 
+    @Mock
+    private com.sistemaposjcs.sistemaposjcs.modules.autorizacion.repository.AccionModuloRepository acciones;
+
+    @Mock
+    private com.sistemaposjcs.sistemaposjcs.modules.autorizacion.repository.PermisoUsuarioAccionRepository permisos;
+
     @InjectMocks
     private AutorizacionService autorizacionService;
 
@@ -41,6 +47,17 @@ class AutorizacionServiceTest {
 
         assertTrue(autorizacionService.tienePermiso("ana", "USUARIOS", PermisoAccion.CONSULTA));
         assertFalse(autorizacionService.tienePermiso("ana", "USUARIOS", PermisoAccion.INSERCION));
+    }
+
+    @Test
+    void usaCatalogoSinReactivarLaConcesionLegacy() {
+        when(acciones.disponible()).thenReturn(true);
+        when(permisos.concedida("ana", "CAJAS", "ABRIR_PROPIA")).thenReturn(true);
+        assertTrue(autorizacionService.tieneAccion("ana", "CAJAS", "ABRIR_PROPIA"));
+        assertFalse(autorizacionService.tieneAccion("ana", "CAJAS", "ABRIR_DELEGADA"));
+        assertFalse(autorizacionService.tieneAccion("otra", "CAJAS", "ABRIR_PROPIA"));
+        assertFalse(autorizacionService.tienePermiso("ana", "CAJAS", PermisoAccion.INSERCION));
+        org.mockito.Mockito.verifyNoInteractions(reglaRepository);
     }
 
     @Test

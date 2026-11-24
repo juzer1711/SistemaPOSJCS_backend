@@ -44,6 +44,9 @@ class ReglaServiceTest {
     @Mock
     private ModuloRepository moduloRepository;
 
+    @Mock
+    private com.sistemaposjcs.sistemaposjcs.modules.autorizacion.service.AutorizacionService autorizacion;
+
     @InjectMocks
     private ReglaService reglaService;
 

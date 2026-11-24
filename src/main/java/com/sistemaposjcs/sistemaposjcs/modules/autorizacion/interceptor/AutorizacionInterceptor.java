@@ -1,6 +1,7 @@
 package com.sistemaposjcs.sistemaposjcs.modules.autorizacion.interceptor;
 
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.ModuloProtegido;
+import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.AccionRequerida;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.PermisoRequerido;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.model.PermisoAccion;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.service.AutorizacionService;
@@ -46,6 +47,10 @@ public class AutorizacionInterceptor implements HandlerInterceptor {
             );
         }
         if (modulo == null) {
+            if (handlerMethod.hasMethodAnnotation(AccionRequerida.class)
+                    || handlerMethod.hasMethodAnnotation(PermisoRequerido.class)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acción sin módulo configurado");
+            }
             return true;
         }
 
@@ -53,6 +58,18 @@ public class AutorizacionInterceptor implements HandlerInterceptor {
         if (authentication == null || !authentication.isAuthenticated()
                 || authentication instanceof AnonymousAuthenticationToken) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Se requiere autenticación");
+        }
+
+        AccionRequerida especifica = AnnotatedElementUtils.findMergedAnnotation(
+                handlerMethod.getMethod(), AccionRequerida.class);
+        if (especifica != null) {
+            PermisoRequerido transitorio = handlerMethod.getMethodAnnotation(PermisoRequerido.class);
+            if (!autorizacionService.tieneAccion(authentication.getName(), modulo.value(), especifica.value())
+                    && (transitorio == null || !autorizacionService.tienePermiso(
+                            authentication.getName(), modulo.value(), transitorio.value()))) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para realizar esta operación");
+            }
+            return true;
         }
 
         PermisoRequerido permisoExplicito = AnnotatedElementUtils.findMergedAnnotation(

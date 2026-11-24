@@ -1,4 +1,6 @@
 package com.sistemaposjcs.sistemaposjcs.service;
+import com.sistemaposjcs.sistemaposjcs.modules.productos.model.Producto;
+import com.sistemaposjcs.sistemaposjcs.modules.productos.repository.ProductoRepository;
 
 import com.sistemaposjcs.sistemaposjcs.model.*;
 import com.sistemaposjcs.sistemaposjcs.modules.usuarios.model.Usuario;

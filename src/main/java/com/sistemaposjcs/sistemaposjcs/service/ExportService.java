@@ -1,4 +1,7 @@
 package com.sistemaposjcs.sistemaposjcs.service;
+
+import com.sistemaposjcs.sistemaposjcs.modules.caja.service.CajaService;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.service.VentaService;
 import org.springframework.stereotype.Service;
 import com.sistemaposjcs.sistemaposjcs.modules.usuarios.model.Usuario;
 
@@ -12,17 +15,15 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.core.TypedPropertyPath;
 
-import com.sistemaposjcs.sistemaposjcs.repository.VentaRepository;
-import com.sistemaposjcs.sistemaposjcs.repository.CajaRepository;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.repository.VentaRepository;
+import com.sistemaposjcs.sistemaposjcs.modules.caja.repository.CajaRepository;
 import com.sistemaposjcs.sistemaposjcs.repository.ClienteRepository;
-import com.sistemaposjcs.sistemaposjcs.repository.ProductoRepository;
 import com.sistemaposjcs.sistemaposjcs.repository.AuditoriaRepository;
 import com.sistemaposjcs.sistemaposjcs.model.Auditoria;
-import com.sistemaposjcs.sistemaposjcs.model.Caja;
+import com.sistemaposjcs.sistemaposjcs.modules.caja.model.Caja;
 import com.sistemaposjcs.sistemaposjcs.model.Cliente;
-import com.sistemaposjcs.sistemaposjcs.model.Producto;
-import com.sistemaposjcs.sistemaposjcs.model.Venta;
-import com.sistemaposjcs.sistemaposjcs.model.Enum.EstadoCaja;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.Venta;
+import com.sistemaposjcs.sistemaposjcs.modules.caja.model.EstadoCaja;
 
 // Clases de Apache POI (Para manejo de Excel)
 import org.apache.poi.ss.usermodel.*;
@@ -36,20 +37,16 @@ public class ExportService {
     private final CajaService cajaService;
     private final ClienteRepository  clienteRepository;
     private final ClienteService     clienteService;
-    private final ProductoRepository productoRepository;
-    private final ProductoService    productoService;
     private final AuditoriaRepository auditoriaRepository;
     private final AuditoriaService auditoriaService;
 
     public ExportService(VentaRepository ventaRepository, VentaService ventaService, 
         CajaRepository cajaRepository, CajaService cajaService, 
         ClienteRepository clienteRepository, ClienteService clienteService,
-        ProductoRepository productoRepository, ProductoService productoService,
         AuditoriaRepository auditoriaRepository, AuditoriaService auditoriaService) {
         this.ventaRepository = ventaRepository; this.ventaService = ventaService;
         this.cajaRepository = cajaRepository; this.cajaService = cajaService;
         this.clienteRepository = clienteRepository; this.clienteService = clienteService;
-        this.productoRepository= productoRepository;this.productoService= productoService;
         this.auditoriaRepository = auditoriaRepository; this.auditoriaService = auditoriaService;
     }
 
@@ -386,90 +383,7 @@ public byte[] exportClientesCSV(
 // ════════════════════════════════════════════════════════
 // PRODUCTOS
 // ════════════════════════════════════════════════════════
-public byte[] exportProductosExcel(
-        String search, Long categoria, Boolean estado
-) throws IOException {
 
-    List<Producto> productos = productoRepository.findAll(
-        productoService.buildSpec(search, categoria, estado)
-    );
-
-    Workbook workbook = new XSSFWorkbook();
-    Sheet sheet = workbook.createSheet("Productos");
-
-    CellStyle headerStyle = workbook.createCellStyle();
-    Font headerFont = workbook.createFont();
-    headerFont.setBold(true);
-    headerStyle.setFont(headerFont);
-    headerStyle.setFillForegroundColor(IndexedColors.LIGHT_ORANGE.getIndex());
-    headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-
-    String[] cols = {
-        "ID", "Nombre", "Categoría", "Código Barras", "Descripción",
-        "Costo", "Precio Venta", "Precio Sin IVA", "IVA",
-        "Stock Actual", "Stock Mínimo", "Estado"
-    };
-
-    Row header = sheet.createRow(0);
-    for (int i = 0; i < cols.length; i++) {
-        Cell cell = header.createCell(i);
-        cell.setCellValue(cols[i]);
-        cell.setCellStyle(headerStyle);
-    }
-
-    int rowIdx = 1;
-    for (Producto p : productos) {
-        Row row = sheet.createRow(rowIdx++);
-        row.createCell(0).setCellValue(p.getIdProducto());
-        row.createCell(1).setCellValue(p.getNombre());
-        row.createCell(2).setCellValue(p.getCategoria().getNombre());
-        row.createCell(3).setCellValue(p.getCodigoBarras());
-        row.createCell(4).setCellValue(p.getDescripcion() != null ? p.getDescripcion() : "");
-        row.createCell(5).setCellValue(p.getCosto().doubleValue());
-        row.createCell(6).setCellValue(p.getPrecioventa().doubleValue());
-        row.createCell(7).setCellValue(p.getPrecioSinIva().doubleValue());
-        row.createCell(8).setCellValue(p.getIva().name());
-        row.createCell(9).setCellValue(p.getStockActual());
-        row.createCell(10).setCellValue(p.getStockMinimo());
-        row.createCell(11).setCellValue(p.getEstado() ? "Activo" : "Inactivo");
-    }
-
-    for (int i = 0; i < cols.length; i++) sheet.autoSizeColumn(i);
-
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    workbook.write(out);
-    workbook.close();
-    return out.toByteArray();
-}
-
-public byte[] exportProductosCSV(
-        String search, Long categoria, Boolean estado
-) {
-    List<Producto> productos = productoRepository.findAll(
-        productoService.buildSpec(search, categoria, estado)
-    );
-
-    StringBuilder sb = new StringBuilder();
-    sb.append("ID,Nombre,Categoria,CodigoBarras,Descripcion,")
-      .append("Costo,PrecioVenta,PrecioSinIVA,IVA,StockActual,StockMinimo,Estado\n");
-
-    for (Producto p : productos) {
-        sb.append(p.getIdProducto()).append(",")
-          .append(p.getNombre()).append(",")
-          .append(p.getCategoria().getNombre()).append(",")
-          .append(p.getCodigoBarras()).append(",")
-          .append(p.getDescripcion() != null ? p.getDescripcion() : "").append(",")
-          .append(p.getCosto()).append(",")
-          .append(p.getPrecioventa()).append(",")
-          .append(p.getPrecioSinIva()).append(",")
-          .append(p.getIva().name()).append(",")
-          .append(p.getStockActual()).append(",")
-          .append(p.getStockMinimo()).append(",")
-          .append(p.getEstado() ? "Activo" : "Inactivo").append("\n");
-    }
-
-    return sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-}
 
 // ════════════════════════════════════════════════════════
 // USUARIOS

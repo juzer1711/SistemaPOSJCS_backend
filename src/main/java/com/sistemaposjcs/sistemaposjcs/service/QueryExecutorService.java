@@ -13,11 +13,11 @@ import com.sistemaposjcs.sistemaposjcs.dto.ReporteCajeroDTO;
 import com.sistemaposjcs.sistemaposjcs.dto.ReporteMetodoPagoDTO;
 import com.sistemaposjcs.sistemaposjcs.dto.ReporteProductoDTO;
 import com.sistemaposjcs.sistemaposjcs.dto.ReporteStockBajoDTO;
-import com.sistemaposjcs.sistemaposjcs.model.Caja;
+import com.sistemaposjcs.sistemaposjcs.modules.caja.model.Caja;
 import com.sistemaposjcs.sistemaposjcs.model.Cliente;
 import com.sistemaposjcs.sistemaposjcs.modules.empresa.model.Empresa;
-import com.sistemaposjcs.sistemaposjcs.model.Producto;
-import com.sistemaposjcs.sistemaposjcs.model.Venta;
+import com.sistemaposjcs.sistemaposjcs.modules.productos.model.Producto;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.Venta;
 import com.sistemaposjcs.sistemaposjcs.model.Enum.TipoConsulta;
 
 @Service

@@ -2,7 +2,7 @@ package com.sistemaposjcs.sistemaposjcs.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
-import com.sistemaposjcs.sistemaposjcs.model.Enum.MetodoPago;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.MetodoPago;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

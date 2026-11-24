@@ -122,6 +122,18 @@ class AutorizacionInterceptorTest {
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
                 () -> interceptor.preHandle(request("GET"), response(), handler)).getStatusCode());
     }
+    @Test
+    void validaAccionEspecificaSinHeredarInsercion() throws Exception {
+        var handler = handler("abrirDelegada");
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ResponseStatusException.class,
+                () -> interceptor.preHandle(request("POST"), response(), handler)).getStatusCode());
+        autenticarComo("ana");
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> interceptor.preHandle(request("POST"), response(), handler)).getStatusCode());
+        when(autorizacionService.tieneAccion("ana", "CAJAS", "ABRIR_DELEGADA")).thenReturn(true);
+        assertTrue(interceptor.preHandle(request("POST"), response(), handler));
+    }
+
     private void autenticarComo(String username) {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(username, null, List.of())
@@ -143,6 +155,10 @@ class AutorizacionInterceptorTest {
 
     @ModuloProtegido("USUARIOS")
     static class TestController {
+        @ModuloProtegido("CAJAS")
+        @com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.AccionRequerida("ABRIR_DELEGADA")
+        public void abrirDelegada() {}
+
         public void consulta() {
         }
 

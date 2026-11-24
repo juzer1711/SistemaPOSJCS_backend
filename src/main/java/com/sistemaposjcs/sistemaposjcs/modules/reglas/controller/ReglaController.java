@@ -50,6 +50,12 @@ public class ReglaController {
         return reglaService.matriz(usuarioId, moduloId, pageable);
     }
 
+    @GetMapping("/modulos/{moduloId}/acciones")
+    public java.util.List<com.sistemaposjcs.sistemaposjcs.modules.autorizacion.model.AccionModulo> acciones(
+            @PathVariable Long moduloId) {
+        return reglaService.acciones(moduloId);
+    }
+
     @GetMapping("/usuarios")
     public Page<ReglaUsuarioOpcion> usuarios(@RequestParam(required = false) String search, Pageable pageable) {
         return reglaService.usuarios(search, pageable);

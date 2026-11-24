@@ -1,5 +1,6 @@
 package com.sistemaposjcs.sistemaposjcs.modules.reglas.controller;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -9,20 +10,25 @@ import com.sistemaposjcs.sistemaposjcs.config.QueryParameterValidationIntercepto
 import com.sistemaposjcs.sistemaposjcs.exception.GlobalExceptionHandler;
 import com.sistemaposjcs.sistemaposjcs.modules.autenticacion.service.UsuarioAuthService;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.controller.PermisosController;
+import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.dto.AccionPermisoResponse;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.dto.PermisoModuloResponse;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.interceptor.AutorizacionInterceptor;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.model.PermisoAccion;
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.service.AutorizacionService;
 import com.sistemaposjcs.sistemaposjcs.modules.reglas.service.ReglaService;
 import com.sistemaposjcs.sistemaposjcs.modules.reglas.dto.PermisoCambioRequest;
+import com.sistemaposjcs.sistemaposjcs.modules.reglas.dto.MatrizPermisoResponse;
 import com.sistemaposjcs.sistemaposjcs.modules.usuarios.model.Usuario;
 import com.sistemaposjcs.sistemaposjcs.modules.usuarios.repository.UsuarioRepository;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -52,6 +58,27 @@ class ReglasHttpTest {
     private void autenticar() {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("operador", null, List.of()));
+    }
+
+    @Test
+    void matrizSerializaEtiquetasUtf8YConservaCodigoInterno() throws Exception {
+        autenticar();
+        when(autorizacion.tienePermiso("operador", "REGLAS", PermisoAccion.CONSULTA)).thenReturn(true);
+        var fila = new MatrizPermisoResponse(null, 6L, "VENTAS", "Ventas", true, false, false, false, false)
+                .conAcciones(List.of(
+                        new AccionPermisoResponse("CAMBIAR_METODO_PAGO", "Cambiar método de pago",
+                                "Corregir el medio de pago de una venta.", false),
+                        new AccionPermisoResponse("CONSULTA", "Consultar", "Leer los datos del módulo.", true)));
+        when(reglas.matriz(eq(7L), eq(6L), any())).thenReturn(new PageImpl<>(List.of(fila), PageRequest.of(0, 20), 1));
+        mvc.perform(get("/api/reglas/matriz").param("usuarioId", "7").param("moduloId", "6"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(r -> assertTrue(new String(r.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8)
+                        .contains("Cambiar método de pago")))
+                .andExpect(jsonPath("$.content[0].acciones[0].codigo").value("CAMBIAR_METODO_PAGO"))
+                .andExpect(jsonPath("$.content[0].acciones[0].nombre").value("Cambiar método de pago"))
+                .andExpect(jsonPath("$.content[0].acciones[0].concedida").value(false))
+                .andExpect(jsonPath("$.content[0].acciones[1].descripcion").value("Leer los datos del módulo."));
     }
 
     @Test
@@ -108,7 +135,11 @@ class ReglasHttpTest {
                 .andExpect(status().isNoContent());
         verify(reglas).cambiarPermiso(new PermisoCambioRequest(7L, 3L, PermisoAccion.CONSULTA, false));
         mvc.perform(patch("/api/reglas/permisos").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"usuarioId\":7,\"moduloId\":3,\"accion\":\"ROL\",\"valor\":true}"))
+                .content("{\"usuarioId\":7,\"moduloId\":3,\"accion\":\"ABRIR_PROPIA\",\"valor\":true}"))
+                .andExpect(status().isNoContent());
+        verify(reglas).cambiarPermiso(new PermisoCambioRequest(7L, 3L, "ABRIR_PROPIA", true));
+        mvc.perform(patch("/api/reglas/permisos").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"usuarioId\":7,\"moduloId\":3,\"accion\":\"ROL INVALIDO\",\"valor\":true}"))
                 .andExpect(status().isBadRequest());
         mvc.perform(patch("/api/reglas/permisos").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"usuarioId\":7,\"moduloId\":3,\"accion\":\"CONSULTA\"}"))

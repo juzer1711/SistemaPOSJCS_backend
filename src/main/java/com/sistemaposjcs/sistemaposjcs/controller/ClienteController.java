@@ -1,5 +1,7 @@
 package com.sistemaposjcs.sistemaposjcs.controller;
 
+import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.*;
+
 import com.sistemaposjcs.sistemaposjcs.dto.ClienteDTO;
 import com.sistemaposjcs.sistemaposjcs.model.Cliente;
 import com.sistemaposjcs.sistemaposjcs.service.ClienteService;
@@ -13,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 @RestController
+@ModuloProtegido("CLIENTES")
 @RequestMapping("/api/clientes")
 
 public class ClienteController {
@@ -60,6 +63,7 @@ public class ClienteController {
 
     // 6. DESACTIVAR
     @DeleteMapping("/desactivar/{id}")
+    @AccionRequerida("ACTUALIZACION")
     public ResponseEntity<Void> desactivarCliente(@PathVariable Long id) {
         clienteService.desactivarCliente(id);
         return ResponseEntity.noContent().build();

@@ -1,6 +1,8 @@
 package com.sistemaposjcs.sistemaposjcs.controller;
 
-import com.sistemaposjcs.sistemaposjcs.model.Enum.EstadoCaja;
+import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.*;
+
+import com.sistemaposjcs.sistemaposjcs.modules.caja.model.EstadoCaja;
 import com.sistemaposjcs.sistemaposjcs.service.ExportService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
@@ -23,6 +25,8 @@ public class ExportController {
 
     // ── VENTAS EXCEL ──────────────────────────────────────────────────
     @GetMapping("/ventas/excel")
+    @ModuloProtegido("VENTAS")
+    @AccionRequerida("REPORTE")
     public ResponseEntity<byte[]> ventasExcel(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String metodoPago,
@@ -45,6 +49,8 @@ public class ExportController {
 
     // ── VENTAS CSV ────────────────────────────────────────────────────
     @GetMapping("/ventas/csv")
+    @ModuloProtegido("VENTAS")
+    @AccionRequerida("REPORTE")
     public ResponseEntity<byte[]> ventasCSV(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String metodoPago,
@@ -65,6 +71,8 @@ public class ExportController {
 
     // ── CAJAS EXCEL ───────────────────────────────────────────────────
 @GetMapping("/cajas/excel")
+    @ModuloProtegido("CAJAS")
+    @AccionRequerida("REPORTE")
 public ResponseEntity<byte[]> cajasExcel(
         @RequestParam(required = false) String search,
         @RequestParam(required = false) Long idCaja,
@@ -90,6 +98,8 @@ public ResponseEntity<byte[]> cajasExcel(
 
     // ── CAJAS CSV ─────────────────────────────────────────────────────
     @GetMapping("/cajas/csv")
+    @ModuloProtegido("CAJAS")
+    @AccionRequerida("REPORTE")
     public ResponseEntity<byte[]> cajasCSV(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Long idCaja,
@@ -113,6 +123,8 @@ public ResponseEntity<byte[]> cajasExcel(
 
     // ── CLIENTES ──────────────────────────────────────────────────────
 @GetMapping("/clientes/excel")
+    @ModuloProtegido("CLIENTES")
+    @AccionRequerida("REPORTE")
 public ResponseEntity<byte[]> clientesExcel(
         @RequestParam(required = false) String search,
         @RequestParam(required = false) String tipoCliente,
@@ -128,6 +140,8 @@ public ResponseEntity<byte[]> clientesExcel(
 }
 
 @GetMapping("/clientes/csv")
+    @ModuloProtegido("CLIENTES")
+    @AccionRequerida("REPORTE")
 public ResponseEntity<byte[]> clientesCSV(
         @RequestParam(required = false) String search,
         @RequestParam(required = false) String tipoCliente,
@@ -142,34 +156,11 @@ public ResponseEntity<byte[]> clientesCSV(
 }
 
 // ── PRODUCTOS ─────────────────────────────────────────────────────
-@GetMapping("/productos/excel")
-public ResponseEntity<byte[]> productosExcel(
-        @RequestParam(required = false) String search,
-        @RequestParam(required = false) Long categoria,
-        @RequestParam(required = false) Boolean estado
-) throws IOException {
-    byte[] bytes = exportService.exportProductosExcel(search, categoria, estado);
-    return ResponseEntity.ok()
-        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=productos.xlsx")
-        .contentType(MediaType.parseMediaType(
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-        .body(bytes);
-}
 
-@GetMapping("/productos/csv")
-public ResponseEntity<byte[]> productosCSV(
-        @RequestParam(required = false) String search,
-        @RequestParam(required = false) Long categoria,
-        @RequestParam(required = false) Boolean estado
-) {
-    byte[] bytes = exportService.exportProductosCSV(search, categoria, estado);
-    return ResponseEntity.ok()
-        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=productos.csv")
-        .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
-        .body(bytes);
-}
 
 @GetMapping("/auditoria/excel")
+    @ModuloProtegido("AUDITORIA")
+    @AccionRequerida("REPORTE")
 public ResponseEntity<byte[]> auditoriaExcel(
         @RequestParam(required = false) String search,
         @RequestParam(required = false) String usuario,
@@ -190,6 +181,8 @@ public ResponseEntity<byte[]> auditoriaExcel(
 }
 
 @GetMapping("/auditoria/csv")
+    @ModuloProtegido("AUDITORIA")
+    @AccionRequerida("REPORTE")
 public ResponseEntity<byte[]> auditoriaCSV(
         @RequestParam(required = false) String search,
         @RequestParam(required = false) String usuario,
