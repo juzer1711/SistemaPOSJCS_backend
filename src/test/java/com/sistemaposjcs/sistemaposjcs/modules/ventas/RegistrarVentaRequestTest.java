@@ -3,6 +3,7 @@ package com.sistemaposjcs.sistemaposjcs.modules.ventas;
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.dto.RegistrarVentaRequest;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.TipoComprador;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RegistrarVentaRequestTest {
@@ -22,5 +23,16 @@ class RegistrarVentaRequestTest {
         assertEquals(0, venta.getTotal().signum());
         assertNull(venta.getItems().getFirst().getPrecioUnitario());
         assertEquals(4L, venta.getItems().getFirst().getProducto().getIdProducto());
+    }
+
+    @Test
+    void permiteConsumidorFinalSinCrearClienteArtificial() {
+        var request = new JsonMapper().readValue("""
+                {"tipoComprador":"CONSUMIDOR_FINAL","metodoPago":"TRANSFERENCIA",
+                 "items":[{"producto":{"idProducto":4},"cantidad":1}]}
+                """, RegistrarVentaRequest.class);
+        var venta = request.nuevaVenta();
+        assertNull(venta.getCliente());
+        assertEquals(TipoComprador.CONSUMIDOR_FINAL, venta.getTipoComprador());
     }
 }

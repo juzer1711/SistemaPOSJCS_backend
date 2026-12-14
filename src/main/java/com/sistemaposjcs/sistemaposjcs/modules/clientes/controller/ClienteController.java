@@ -1,10 +1,12 @@
-package com.sistemaposjcs.sistemaposjcs.controller;
+package com.sistemaposjcs.sistemaposjcs.modules.clientes.controller;
 
 import com.sistemaposjcs.sistemaposjcs.modules.autorizacion.annotation.*;
 
-import com.sistemaposjcs.sistemaposjcs.dto.ClienteDTO;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.dto.ClienteDTO;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.dto.ClienteRequest;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.dto.ClienteSelectorResponse;
 import com.sistemaposjcs.sistemaposjcs.model.Cliente;
-import com.sistemaposjcs.sistemaposjcs.service.ClienteService;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.service.ClienteService;
 
 import jakarta.validation.Valid;
 
@@ -42,23 +44,23 @@ public class ClienteController {
 
     // 3. GET BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Cliente> getClienteById(@PathVariable Long id) {
-        return ResponseEntity.ok(clienteService.getClienteById(id));
+    public ResponseEntity<ClienteDTO> getClienteById(@PathVariable Long id) {
+        return ResponseEntity.ok(mapToDTO(clienteService.getClienteById(id)));
     }
 
     // 4. CREATE
     @PostMapping
-    public ResponseEntity<Cliente> createCliente(@Valid @RequestBody Cliente cliente) {
-        return ResponseEntity.ok(clienteService.createCliente(cliente));
+    public ResponseEntity<ClienteDTO> createCliente(@Valid @RequestBody ClienteRequest request) {
+        return ResponseEntity.ok(mapToDTO(clienteService.crear(request)));
     }
 
     // 5. UPDATE
     @PutMapping("/{id}")
-    public ResponseEntity<Cliente> updateCliente(
+    public ResponseEntity<ClienteDTO> updateCliente(
             @PathVariable Long id,
-            @Valid @RequestBody Cliente cliente
+            @Valid @RequestBody ClienteRequest request
     ) {
-        return ResponseEntity.ok(clienteService.updateCliente(id, cliente));
+        return ResponseEntity.ok(mapToDTO(clienteService.actualizar(id, request)));
     }
 
     // 6. DESACTIVAR
@@ -71,8 +73,8 @@ public class ClienteController {
 
     // 7. ACTIVAR
     @PutMapping("/activar/{id}")
-    public ResponseEntity<Cliente> activarCliente(@PathVariable Long id) {
-        return ResponseEntity.ok(clienteService.activarCliente(id));
+    public ResponseEntity<ClienteDTO> activarCliente(@PathVariable Long id) {
+        return ResponseEntity.ok(mapToDTO(clienteService.activarCliente(id)));
     }
 
     @GetMapping("/search")
@@ -86,6 +88,16 @@ public class ClienteController {
         return clienteService.searchClientes(
             pageable, search, tipoCliente, tipoDocumento, estado
         ).map(c -> mapToDTO(c));
+    }
+
+    @GetMapping("/selector")
+    @AccionRequerida("CONSULTA_SELECTOR")
+    public Page<ClienteSelectorResponse> selector(
+            Pageable pageable,
+            @RequestParam(required = false) String search) {
+        return clienteService.searchClientes(pageable, search, null, null, true)
+                .map(c -> new ClienteSelectorResponse(c.getIdCliente(), c.getNombreCompleto(),
+                        c.getTipoDocumento(), c.getDocumento()));
     }
 
     // Mapper para no repetir código
@@ -108,4 +120,3 @@ public class ClienteController {
         );
     }
 }
-    

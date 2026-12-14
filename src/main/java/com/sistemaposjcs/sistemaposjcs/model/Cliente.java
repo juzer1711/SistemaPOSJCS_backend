@@ -58,7 +58,7 @@ public class Cliente {
     private String razonSocial;
 
     @Pattern(regexp = "^[0-9]$", message = "El DV del NIT debe ser un solo dígito")
-    @Column(nullable = true, unique = true)
+    @Column(nullable = true, length = 1)
     private String identificadorNit;
 
     // ======================
@@ -70,12 +70,12 @@ public class Cliente {
     private TipoDocumento tipoDocumento;
 
     @NotBlank(message = "El documento es obligatorio")
-    @Pattern(regexp = "^[0-9]{6,12}$", message = "El documento debe contener solo números (6 a 12 dígitos)")
-    @Column(nullable = false, unique = true)
+    @Pattern(regexp = "^[A-Za-z0-9]{4,20}$", message = "El documento debe contener entre 4 y 20 caracteres alfanuméricos")
+    @Column(nullable = false, length = 20)
     private String documento;
 
     @Email(message = "El correo no tiene un formato válido")
-    @Column(nullable = false)
+    @Column(nullable = true, length = 255)
     private String email;
 
     @Size(max = 15, message = "El teléfono no debe tener más de 15 caracteres")
@@ -84,6 +84,7 @@ public class Cliente {
 
     private String direccion;
 
+    @Column(nullable = false)
     private Boolean estado = true;
 
     public String getNombreCompleto() {

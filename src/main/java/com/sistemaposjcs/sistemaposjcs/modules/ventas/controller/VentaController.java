@@ -50,9 +50,9 @@ public class VentaController {
         return new VentaDTO(
                 v.getIdVenta(),
                 v.getFecha(),
-                v.getCliente().getIdCliente(),
-                v.getCliente().getNombreCompleto(),
-                v.getCliente().getDocumento(),
+                v.getCliente() == null ? null : v.getCliente().getIdCliente(),
+                v.getCliente() == null ? "Consumidor final" : v.getCliente().getNombreCompleto(),
+                v.getCliente() == null ? null : v.getCliente().getDocumento(),
                 v.getCaja().getIdCaja(),          
                 v.getUsuario().getIdUsuario(),
                 v.getUsuario().getNombreCompleto(),
@@ -65,7 +65,8 @@ public class VentaController {
                 v.getMontoRecibido(),
                 v.getCambio(),
                 itemsDTO,
-                v.getCaja().getEstadoCaja()
+                v.getCaja().getEstadoCaja(),
+                v.getTipoComprador()
         );
     }
 

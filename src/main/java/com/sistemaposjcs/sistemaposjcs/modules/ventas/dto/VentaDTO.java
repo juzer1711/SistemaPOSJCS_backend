@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.MetodoPago;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.TipoComprador;
 import com.sistemaposjcs.sistemaposjcs.modules.caja.model.EstadoCaja;
 
 import lombok.AllArgsConstructor;
@@ -33,4 +34,5 @@ public class VentaDTO {
     private BigDecimal cambio;
     private List<ItemFacturaDTO> items;
     private EstadoCaja estadoCaja;
+    private TipoComprador tipoComprador;
 }

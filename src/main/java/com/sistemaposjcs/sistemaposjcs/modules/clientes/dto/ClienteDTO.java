@@ -1,4 +1,4 @@
-package com.sistemaposjcs.sistemaposjcs.dto;
+package com.sistemaposjcs.sistemaposjcs.modules.clientes.dto;
 
 import com.sistemaposjcs.sistemaposjcs.model.Enum.TipoCliente;
 import com.sistemaposjcs.sistemaposjcs.model.Enum.TipoDocumento;

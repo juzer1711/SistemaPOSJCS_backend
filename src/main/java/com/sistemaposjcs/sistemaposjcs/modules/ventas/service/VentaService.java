@@ -8,6 +8,7 @@ import com.sistemaposjcs.sistemaposjcs.exception.ErrorDeNegocio;
 
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.Venta;
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.MetodoPago;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.TipoComprador;
 import com.sistemaposjcs.sistemaposjcs.model.Cliente;
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.ItemFactura;
 import com.sistemaposjcs.sistemaposjcs.modules.productos.model.Producto;
@@ -15,7 +16,7 @@ import com.sistemaposjcs.sistemaposjcs.modules.ventas.dto.VentaCajaDTO;
 import com.sistemaposjcs.sistemaposjcs.modules.caja.model.Caja;
 import com.sistemaposjcs.sistemaposjcs.modules.usuarios.model.Usuario;
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.repository.VentaRepository;
-import com.sistemaposjcs.sistemaposjcs.repository.ClienteRepository;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.repository.ClienteRepository;
 import com.sistemaposjcs.sistemaposjcs.modules.productos.repository.ProductoRepository;
 import com.sistemaposjcs.sistemaposjcs.modules.autenticacion.service.UsuarioAuthService;
 
@@ -28,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import java.util.List;
 import jakarta.persistence.criteria.Predicate;
 
@@ -99,10 +101,23 @@ public Venta createVenta(Venta venta, Long cajaActivaId) {
 
     venta.setCaja(caja);
 
-    Cliente clienteReal = clienteRepository.findById(
-            venta.getCliente().getIdCliente()
-    ).orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-    venta.setCliente(clienteReal);
+    if (venta.getTipoComprador() == null) {
+        venta.setTipoComprador(venta.getCliente() == null
+                ? TipoComprador.CONSUMIDOR_FINAL : TipoComprador.CLIENTE_REGISTRADO);
+    }
+    if (venta.getTipoComprador() == TipoComprador.CLIENTE_REGISTRADO) {
+        if (venta.getCliente() == null || venta.getCliente().getIdCliente() == null) {
+            throw new ErrorDeNegocio(HttpStatus.BAD_REQUEST, "CLIENTE_REQUERIDO",
+                    "Debes seleccionar un cliente registrado");
+        }
+        Cliente clienteReal = clienteRepository.findById(venta.getCliente().getIdCliente())
+                .filter(c -> Boolean.TRUE.equals(c.getEstado()))
+                .orElseThrow(() -> new ErrorDeNegocio(HttpStatus.NOT_FOUND, "CLIENTE_NO_DISPONIBLE",
+                        "El cliente no existe o está inactivo"));
+        venta.setCliente(clienteReal);
+    } else {
+        venta.setCliente(null);
+    }
 
     if (venta.getItems() == null || venta.getItems().isEmpty()) {
         throw new RuntimeException("La venta debe contener al menos un item");
@@ -203,7 +218,8 @@ public Venta createVenta(Venta venta, Long cajaActivaId) {
 
         String descripcion =
                 "Venta #" + ventaGuardada.getIdVenta() + " registrada.\n" +
-                "Cliente: " + ventaGuardada.getCliente().getNombreCompleto() + ".\n" +
+                "Cliente: " + (ventaGuardada.getCliente() == null
+                        ? "Consumidor final" : ventaGuardada.getCliente().getNombreCompleto()) + ".\n" +
                 "Productos: " + cantidadProductos + ".\n" +
                 "Total: $" + ventaGuardada.getTotal().setScale(0, java.math.RoundingMode.HALF_UP) + ".\n" +
                 "Método de pago: " + ventaGuardada.getMetodoPago() + ".";
@@ -299,7 +315,7 @@ public Specification<Venta> buildSpec(
             String searchLower = "%" + search.toLowerCase() + "%";
 
             // 1. Concatenación Nombre Cliente
-            Join<Venta, Cliente> cliente = root.join("cliente"); 
+            Join<Venta, Cliente> cliente = root.join("cliente", JoinType.LEFT);
             // NOTA: Aquí usa el nombre exacto de la variable en la clase Cliente
             Expression<String> nombreCompletoCliente = cb.concat(cb.lower(cliente.get("primerNombre")), " ");
             nombreCompletoCliente = cb.concat(nombreCompletoCliente, cb.lower(cb.coalesce(cliente.get("segundoNombre"), "")));

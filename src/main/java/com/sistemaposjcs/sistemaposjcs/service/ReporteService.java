@@ -15,7 +15,7 @@ import com.sistemaposjcs.sistemaposjcs.modules.productos.model.Producto;
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.Venta;
 import com.sistemaposjcs.sistemaposjcs.modules.caja.model.EstadoCaja;
 import com.sistemaposjcs.sistemaposjcs.modules.caja.repository.CajaRepository;
-import com.sistemaposjcs.sistemaposjcs.repository.ClienteRepository;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.repository.ClienteRepository;
 import com.sistemaposjcs.sistemaposjcs.modules.empresa.repository.EmpresaRepository;
 import com.sistemaposjcs.sistemaposjcs.repository.MovimientoInventarioRepository;
 import com.sistemaposjcs.sistemaposjcs.modules.productos.repository.ProductoRepository;

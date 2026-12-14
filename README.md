@@ -61,7 +61,9 @@ Cada dominio distribuye responsabilidades en controller/, dto/, model/, reposito
 
 Caja, movimientos de caja, cierres y ajustes residen en `modules/caja`. Venta, sus ítems y el registro y consulta de ventas residen en `modules/ventas`. Los consumidores de reportes y exportaciones usan los tipos y servicios de esos módulos. Las consultas por usuario y por caja y los dos DTOs legacy de solicitud de venta siguen disponibles durante la transición.
 
-Clientes, inventario, reportes y auditoría conservan su ubicación actual. El [inventario del traslado](../REFACTOR-CAJA-VENTAS.md) documenta las referencias de Caja y Ventas.
+Clientes conserva su entidad y validación histórica, pero su controlador, DTO, repositorio y servicio viven en `modules/clientes`. El selector mínimo para POS usa `GET /api/clientes/selector` y requiere `CLIENTES.CONSULTA_SELECTOR`. La migración `sql/clientes-ventas-v1.sql` habilita ventas como `CONSUMIDOR_FINAL` sin cliente artificial y añade `CLIENTES.INSERCION_POS` sin concederla automáticamente.
+
+Inventario, reportes y auditoría conservan su ubicación actual. El [inventario del traslado](../REFACTOR-CAJA-VENTAS.md) documenta las referencias de Caja y Ventas.
 
 ## Autenticación y permisos
 

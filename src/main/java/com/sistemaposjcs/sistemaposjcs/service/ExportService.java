@@ -17,7 +17,8 @@ import org.springframework.data.core.TypedPropertyPath;
 
 import com.sistemaposjcs.sistemaposjcs.modules.ventas.repository.VentaRepository;
 import com.sistemaposjcs.sistemaposjcs.modules.caja.repository.CajaRepository;
-import com.sistemaposjcs.sistemaposjcs.repository.ClienteRepository;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.repository.ClienteRepository;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.service.ClienteService;
 import com.sistemaposjcs.sistemaposjcs.repository.AuditoriaRepository;
 import com.sistemaposjcs.sistemaposjcs.model.Auditoria;
 import com.sistemaposjcs.sistemaposjcs.modules.caja.model.Caja;

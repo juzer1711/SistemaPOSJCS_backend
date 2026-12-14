@@ -1,7 +1,13 @@
-package com.sistemaposjcs.sistemaposjcs.service;
+package com.sistemaposjcs.sistemaposjcs.modules.clientes.service;
 
 import com.sistemaposjcs.sistemaposjcs.model.Cliente;
-import com.sistemaposjcs.sistemaposjcs.repository.ClienteRepository;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.repository.ClienteRepository;
+import com.sistemaposjcs.sistemaposjcs.service.AuditoriaService;
+import com.sistemaposjcs.sistemaposjcs.modules.clientes.dto.ClienteRequest;
+import com.sistemaposjcs.sistemaposjcs.model.Enum.TipoCliente;
+import com.sistemaposjcs.sistemaposjcs.model.Enum.TipoDocumento;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 
 import jakarta.validation.Validator;
@@ -9,6 +15,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -45,20 +52,24 @@ public class ClienteService {
     }
 
     // Obtener cliente por ID
+    @Transactional(readOnly = true)
     public Cliente getClienteById(Long id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
     }
 
     // Paginación activos
+    @Transactional(readOnly = true)
     public Page<Cliente> getActiveClientes(Pageable pageable) {
         return clienteRepository.findByEstadoTrue(pageable);
     }
 
+    @Transactional(readOnly = true)
     public Page<Cliente> getInactiveClientes(Pageable pageable) {
         return clienteRepository.findByEstadoFalse(pageable);
     }
 
+    @Transactional
     public Cliente createCliente(Cliente cliente) {
 
         if (cliente.getEstado() == null) {
@@ -91,6 +102,7 @@ public class ClienteService {
     }
 
     // Actualizar cliente
+    @Transactional
     public Cliente updateCliente(Long id, Cliente data) {
 
         Cliente c = getClienteById(id);
@@ -201,6 +213,7 @@ public class ClienteService {
         return clienteActualizado;
     }
 
+    @Transactional
     public void desactivarCliente(Long id) {
 
         Cliente c = clienteRepository.findById(id)
@@ -231,6 +244,7 @@ public class ClienteService {
         }
     }
 
+    @Transactional
     public Cliente activarCliente(Long id) {
 
         Cliente c = clienteRepository.findById(id)
@@ -263,6 +277,66 @@ public class ClienteService {
         return clienteActivado;
     }
 
+    public Cliente crear(ClienteRequest request) {
+        Cliente cliente = aplicar(request, new Cliente());
+        validarDatos(cliente, null);
+        return createCliente(cliente);
+    }
+
+    public Cliente actualizar(Long id, ClienteRequest request) {
+        Cliente actual = getClienteById(id);
+        Cliente datos = aplicar(request, actual);
+        datos.setDocumento(actual.getDocumento());
+        validarDatos(datos, id);
+        return updateCliente(id, datos);
+    }
+
+    private void validarDatos(Cliente cliente, Long id) {
+        boolean duplicado = id == null
+                ? clienteRepository.existsByTipoDocumentoAndDocumento(
+                        cliente.getTipoDocumento(), cliente.getDocumento())
+                : clienteRepository.existsByTipoDocumentoAndDocumentoAndIdClienteNot(
+                        cliente.getTipoDocumento(), cliente.getDocumento(), id);
+        if (duplicado) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "El documento ya está registrado para ese tipo");
+        }
+        if (cliente.getTipoCliente() == TipoCliente.EMPRESA
+                && (cliente.getTipoDocumento() != TipoDocumento.NIT
+                || !nitValido(cliente.getDocumento(), cliente.getIdentificadorNit()))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El NIT o su dígito de verificación no es válido");
+        }
+    }
+
+    private boolean nitValido(String numero, String dv) {
+        if (numero == null || !numero.matches("\\d{5,15}") || dv == null || !dv.matches("\\d")) return false;
+        int[] pesos = {71, 67, 59, 53, 47, 43, 41, 37, 29, 23, 19, 17, 13, 7, 3};
+        int offset = pesos.length - numero.length();
+        int suma = 0;
+        for (int i = 0; i < numero.length(); i++) suma += (numero.charAt(i) - '0') * pesos[offset + i];
+        int residuo = suma % 11;
+        int calculado = residuo < 2 ? residuo : 11 - residuo;
+        return calculado == Integer.parseInt(dv);
+    }
+
+    private Cliente aplicar(ClienteRequest request, Cliente cliente) {
+        cliente.setTipoCliente(request.tipoCliente());
+        cliente.setPrimerNombre(request.primerNombre());
+        cliente.setSegundoNombre(request.segundoNombre());
+        cliente.setPrimerApellido(request.primerApellido());
+        cliente.setSegundoApellido(request.segundoApellido());
+        cliente.setRazonSocial(request.razonSocial());
+        cliente.setIdentificadorNit(request.identificadorNit());
+        cliente.setTipoDocumento(request.tipoDocumento());
+        if (cliente.getDocumento() == null) cliente.setDocumento(request.documento().trim());
+        cliente.setEmail(request.email());
+        cliente.setTelefono(request.telefono());
+        cliente.setDireccion(request.direccion());
+        return cliente;
+    }
+
+    @Transactional(readOnly = true)
     public Page<Cliente> searchClientes(
         Pageable pageable,
         String search,

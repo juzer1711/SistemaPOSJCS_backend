@@ -32,8 +32,12 @@ public class Venta {
     private LocalDateTime fecha;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_cliente", nullable = false)
+    @JoinColumn(name = "id_cliente")
     private Cliente cliente;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_comprador", nullable = false, length = 24)
+    private TipoComprador tipoComprador = TipoComprador.CLIENTE_REGISTRADO;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_caja", nullable = false)

@@ -11,11 +11,13 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import com.sistemaposjcs.sistemaposjcs.modules.ventas.model.TipoComprador;
 
 /** Conserva la forma que envía el POS. Solo el servidor decide ID, estado, cajero y caja. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record RegistrarVentaRequest(
-        @Valid @NotNull ClienteReferencia cliente,
+        @Valid ClienteReferencia cliente,
+        TipoComprador tipoComprador,
         @NotNull MetodoPago metodoPago,
         @PositiveOrZero BigDecimal montoRecibido,
         @Size(max = 500) String observaciones,
@@ -30,9 +32,14 @@ public record RegistrarVentaRequest(
 
     public Venta nuevaVenta() {
         Venta venta = new Venta();
-        Cliente referencia = new Cliente();
-        referencia.setIdCliente(cliente.idCliente());
-        venta.setCliente(referencia);
+        if (cliente != null) {
+            Cliente referencia = new Cliente();
+            referencia.setIdCliente(cliente.idCliente());
+            venta.setCliente(referencia);
+        }
+        venta.setTipoComprador(tipoComprador == null
+                ? (cliente == null ? TipoComprador.CONSUMIDOR_FINAL : TipoComprador.CLIENTE_REGISTRADO)
+                : tipoComprador);
         venta.setMetodoPago(metodoPago);
         venta.setMontoRecibido(montoRecibido);
         venta.setObservaciones(observaciones);
